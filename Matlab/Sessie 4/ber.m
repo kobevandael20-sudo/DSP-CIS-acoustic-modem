@@ -10,7 +10,7 @@ function [ BER ] = ber( input1,input2 )
 % BER       1X1     Bit error rate, in [0,1].
 
 %% Compute the BER
-BER = nnz(input1-input2)/size(input1,2)
+BER = nnz(input1-input2)/size(input1,1);
 
 %% Assert that the BER is a scalar value
 assert(isscalar(BER),'BER is not a scalar.')

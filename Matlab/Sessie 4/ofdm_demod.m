@@ -89,14 +89,14 @@ QAM_matrix = fft(OFDM_matrix);
 QAM_matrix = QAM_matrix(2:N/2,1:size(QAM_matrix,2));
 QAM_matrix_old=QAM_matrix;
 % Apply channel equalisation (you can ignore this until exercise 4.2.3)
-CHANNELS = 0;
-channel_freq_full = fft(channel, N);
-channel_freq = channel_freq_full(2:N/2);
-QAM_matrix = QAM_matrix./channel_freq;
+Y=QAM_matrix(ON_OFF_mask==1,:);
+X=trainblock(:);
+CHANNELS=zeros(N/2-1,1);
+CHANNELS(ON_OFF_mask==1)= sum(Y.*conj(X),2)./(size(Y,2)*abs(X).^2);
+QAM_matrix(ON_OFF_mask == 1,:) =Y./ CHANNELS(ON_OFF_mask==1);
 
-% Apply on-off mask (you can ignore this until exercise 5.1)
+%% Apply on-off mask
 QAM_matrix_rec = QAM_matrix(ON_OFF_mask == 1,:);
-
 % Supply streamLength number of symbols (you can ignore this until exercise 4.2)
 data_seq_old=reshape(QAM_matrix_old,[],1);
 data_seq = reshape(QAM_matrix_rec,[],1);

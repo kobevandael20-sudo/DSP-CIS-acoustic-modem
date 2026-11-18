@@ -36,6 +36,11 @@ elseif nargin == 7 % Session 7
     Ld = varargin{3};
     trainblock = varargin{4};
 end
+if nargin < 4
+    ON_OFF_mask = ones(N/2-1,1);
+else
+    ON_OFF_mask = varargin{1};
+end
 
 %% Construct the OFDM sequence
 % Put the QAM symbols into matrix of N/2-1 rows

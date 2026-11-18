@@ -7,12 +7,11 @@ N=2050;
 Lcp=500;
 L=300;
 SNR=15;
-BWusage=0.1;
-%channel=randi([0,20],L,1)/20;
-channel=[1; zeros(30,1)]
-%channel=[sinc(-10:1/15:10-1/15)]';
-load("channel_session4.mat","channel");
-channelfreq=fft(channel,N/2-1);
+BWusage=0.6;
+load("channel_session4.mat","h");
+channel=h;
+H = fft(channel,N);
+channelfreq = H(2:N/2);
 [~,indexes]=sort(abs(channelfreq),'descend');
 N_active_bins=floor(BWusage*size(indexes,1));
 mask=[ones(N_active_bins,1);zeros(size(channelfreq,1)-N_active_bins,1)];
