@@ -89,14 +89,32 @@ QAM_matrix = fft(OFDM_matrix);
 QAM_matrix = QAM_matrix(2:N/2,1:size(QAM_matrix,2));
 QAM_matrix_old=QAM_matrix;
 % Apply channel equalisation (you can ignore this until exercise 4.2.3)
-Y=QAM_matrix(ON_OFF_mask==1,:);
-X=trainblock(:);
-CHANNELS=zeros(N/2-1,1);
-CHANNELS(ON_OFF_mask==1)= sum(Y.*conj(X),2)./(size(Y,2)*abs(X).^2);
-QAM_matrix(ON_OFF_mask == 1,:) =Y./ CHANNELS(ON_OFF_mask==1);
+if nargin == 9
+    N_active =sum(ON_OFF_mask);
+    CHANNELS =zeros(N/2-1,nbPackets);
+    QAM_matrix_rec =zeros(N_active,Ld*nbPackets);
+    QAM_matrix_old_rec=zeros(N_active,Ld*nbPackets);
+    for i=1:nbPackets
+        startIdx =(i-1)*(Lt+Ld)+1;
+        Ytrain =QAM_matrix(ON_OFF_mask==1,startIdx:startIdx+Lt-1);
+        X=trainblock(:);
+        H=sum(Ytrain.*conj(X),2)./(Lt*abs(X).^2);
+        CHANNELS(ON_OFF_mask==1,i)=H;
+        Ydata =QAM_matrix(ON_OFF_mask==1,startIdx+Lt:startIdx+Lt+Ld-1);
+        QAM_matrix_rec(:,(i-1)*Ld+1:i*Ld) =Ydata./H;
+        QAM_matrix_old_rec(:,(i-1)*Ld+1:i*Ld) =Ydata;
+    end
+    QAM_matrix_old =QAM_matrix_old_rec;
+elseif nargin ==6
+    Y =QAM_matrix(ON_OFF_mask==1,:);
+    X =trainblock(:);
+    CHANNELS =zeros(N/2-1,1);
+    CHANNELS(ON_OFF_mask==1)=sum(Y.*conj(X),2)./(size(Y,2)*abs(X).^2);
+    QAM_matrix_rec =Y./CHANNELS(ON_OFF_mask==1);
+    QAM_matrix_old =Y;
+end
 
 %% Apply on-off mask
-QAM_matrix_rec = QAM_matrix(ON_OFF_mask == 1,:);
 % Supply streamLength number of symbols (you can ignore this until exercise 4.2)
 data_seq_old=reshape(QAM_matrix_old,[],1);
 data_seq = reshape(QAM_matrix_rec,[],1);

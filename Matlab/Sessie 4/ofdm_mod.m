@@ -45,20 +45,35 @@ end
 %% Construct the OFDM sequence
 % Put the QAM symbols into matrix of N/2-1 rows
 % Pad QAM sequence with zeros to fill the last OFDM frame
-symbolsPerFrame = N/2 - 1;
+symbolsPerFrame = N/2-1;
 streamLength = numel(QAM_seq);
-
-paddingLength = mod(-streamLength, symbolsPerFrame*sum(ON_OFF_mask,1)/size(ON_OFF_mask,1));
+N_active = sum(ON_OFF_mask);
+if nargin == 7
+    paddingLength = mod(-streamLength,N_active*Ld);
+else
+    paddingLength = mod(-streamLength,N_active);
+end
 QAM_seq = [QAM_seq(:); zeros(paddingLength,1)];
 
-N_active = sum(ON_OFF_mask);
+
 
 QAM_matrix = reshape(QAM_seq, N_active, []);
-save('QAM1',"QAM_matrix")
+if nargin == 7
+    nbPackets = size(QAM_matrix,2)/Ld;
+    train_matrix = repmat(trainblock(:),1,Lt);
+    QAM_matrix_packets = zeros(N_active,(Lt+Ld)*nbPackets);
+    for i = 1:nbPackets
+        startIdx =(i-1)*(Lt+Ld)+1;
+        QAM_matrix_packets(:,startIdx:startIdx+Lt-1) =train_matrix;
+        QAM_matrix_packets(:,startIdx+Lt:startIdx+Lt+Ld-1) =QAM_matrix(:,(i-1)*Ld+1:i*Ld);
+    end
+    QAM_matrix = QAM_matrix_packets;
+else
+    nbPackets = 0;
+end
 QAM_matrix_new = zeros(length(ON_OFF_mask), size(QAM_matrix,2));
 
 QAM_matrix_new(ON_OFF_mask == 1,:) = QAM_matrix;
-save('QAM4',"QAM_matrix_new")
 
 P=size(QAM_matrix_new,2);
 % Construct the OFDM frames according to Figure 2 in session 3
