@@ -119,5 +119,6 @@ end
 data_seq_old=reshape(QAM_matrix_old,[],1);
 data_seq = reshape(QAM_matrix_rec,[],1);
 % Remove padding symbols
+data_seq_old =data_seq_old(1:streamLength);
 data_seq = data_seq(1:streamLength);
 end

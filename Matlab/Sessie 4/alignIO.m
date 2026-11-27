@@ -18,7 +18,7 @@ sync_pulse = sync_pulse(:);
 [corr,lags] =xcorr(out,sync_pulse); % Find cross-correlation between output and synchronisation pulse
 [~,maxIdx]=max(abs(corr)); % Find index of maximum cross-correlation
 delay =lags(maxIdx); % Find delay corresponding to that lag of maximum cross-correlation
-startIdx =delay+length(sync_pulse)+fs-safety_margin+1; % Find start index
+startIdx =delay+length(sync_pulse)+0.05*fs-safety_margin+1; % Find start index
 out_aligned=out(startIdx:end); % Align output
 end
 

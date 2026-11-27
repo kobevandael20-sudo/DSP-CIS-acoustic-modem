@@ -11,7 +11,7 @@ SNR = 10; % SNR of transmission [dB].
 Lt =5; % Number of training frames.
 Ld =5; % Number of data frames.
 fs = 48000; % Sampling frequency [Hz].
-channel ='simulation'; % acoustic or simulation
+channel ='acoustic'; % acoustic or simulation
 
 % Bitloading
 ON_OFF_mask =ones(N/2-1,1); % Default all bins to one for regular transmission
@@ -35,8 +35,9 @@ if bitloading_flag
     else
         sync_pulse = sinc((-1000:1000)'/20);
         [simin,nbsecs]=initparams(trainStream,fs,sync_pulse);
-        out =sim('recplay');
-        Rx= out.simout.signals.values(:,1);
+        sim('recplay');
+        out=simout.signals.values;
+        Rx= out(:,1);
         aligned_Rx =alignIO(Rx,sync_pulse,fs);
         aligned_Rx =aligned_Rx(1:length(trainStream));
     end
@@ -69,16 +70,18 @@ if channel == "simulation"
 elseif channel == "acoustic"
     sync_pulse=sinc((-1000:1000)'/20);
     [simin,nbsecs] = initparams(Tx,fs,sync_pulse);
-    out=sim('recplay');
-    Rx = out.simout.signals.values(:,1);
+    sim('recplay');
+        out=simout.signals.values;
+        Rx= out(:,1);
     aligned_Rx=alignIO(Rx,sync_pulse,fs);
     aligned_Rx = aligned_Rx(1:length(Tx));
 end
 
 %% OFDM Demodulate
-[rxQamStream,~,CHANNELS] =ofdm_demod(aligned_Rx,N,Lcp,length(qamStream),ON_OFF_mask,train_block,Lt,Ld,nbPackets);
+[rxQamStream,rxQamStreamOld,CHANNELS] =ofdm_demod(aligned_Rx,N,Lcp,length(qamStream),ON_OFF_mask,train_block,Lt,Ld,nbPackets);
 %% QAM Demodulate
 rx_bits = qam_demod(rxQamStream,M);
+rx_bits_old = qam_demod(rxQamStreamOld,M);
 %% Bit error rate
 BER =ber(rx_bits,bitStream)
 imageRx = bitstreamtoimage(rx_bits, imageSize, bitsPerPixel);
